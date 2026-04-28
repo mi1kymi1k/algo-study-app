@@ -1,0 +1,631 @@
+[
+  {
+    "id": "merge-sort",
+    "title": "Merge Sort",
+    "category": "Sorting",
+    "difficulty": "Medium",
+    "tags": ["divide-and-conquer", "comparison", "stable", "recursive"],
+    "summary": "Recursively split an array in half, sort each half, then merge them back together.",
+    "complexity": { "time": "O(n log n)", "space": "O(n)", "explanation": "The array is divided log n times; each merge pass scans all n elements. Extra space is needed for temporary merged arrays." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## Merge Sort\n\nMerge Sort is a classic **divide-and-conquer** sorting algorithm. It works by breaking a problem into smaller subproblems, solving those, and combining the results.\n\n**The problem:** Given an unsorted list of numbers, put them in ascending order.\n\n**Example:**\n```\nInput:  [38, 27, 43, 3, 9, 82, 10]\nOutput: [3, 9, 10, 27, 38, 43, 82]\n```\n\nMerge sort splits this array, sorts each piece, and merges them back — and it guarantees **O(n log n)** time every time."
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## The Two Phases\n\n### Phase 1: Divide\nKeep splitting the array in half until each piece has only **1 element**. A single element is trivially sorted.\n\n```\n[38, 27, 43, 3]\n    ↙       ↘\n[38, 27]   [43, 3]\n  ↙  ↘      ↙  ↘\n[38] [27] [43] [3]\n```\n\n### Phase 2: Conquer (Merge)\nMerge adjacent sorted arrays back together. At each merge, compare the front elements of both halves and take the smaller one.\n\n```\n[38] [27]  →  [27, 38]\n[43] [3]   →  [3, 43]\n[27,38] [3,43]  →  [3, 27, 38, 43]\n```\n\n### Why split in half?\nSplitting in half keeps the recursion **depth at O(log n)**. If we split unevenly, we'd lose that guarantee and approach O(n²) in the worst case."
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## Step-by-Step: Sorting [5, 2, 8, 1]\n\n**Step 1 — Divide:**\n```\n[5, 2, 8, 1]\n   ↙       ↘\n[5, 2]    [8, 1]\n  ↙ ↘      ↙ ↘\n[5] [2]  [8] [1]\n```\nBase case reached — single elements.\n\n**Step 2 — Merge [5] and [2]:**\nCompare 5 vs 2 → take 2. Then take 5.\n```\n[5] + [2]  →  [2, 5]\n```\n\n**Step 3 — Merge [8] and [1]:**\nCompare 8 vs 1 → take 1. Then take 8.\n```\n[8] + [1]  →  [1, 8]\n```\n\n**Step 4 — Merge [2,5] and [1,8]:**\n- Compare 2 vs 1 → take **1**\n- Compare 2 vs 8 → take **2**\n- Compare 5 vs 8 → take **5**\n- Take remaining **8**\n```\n[2,5] + [1,8]  →  [1, 2, 5, 8] ✓\n```"
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "These problems share the divide-and-conquer pattern with Merge Sort:",
+        "similarProblems": ["quick-sort", "binary-search", "master-theorem"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## Merge Sort Summary\n\n| Property | Value |\n|----------|-------|\n| Time (best/avg/worst) | O(n log n) |\n| Space | O(n) |\n| Stable? | ✅ Yes |\n| In-place? | ❌ No |\n\n**Key insight:** Splitting in half guarantees O(log n) depth. Merging sorted halves is O(n). Together: O(n log n).\n\n**When to use it:**\n- When you need a guaranteed O(n log n) sort (unlike Quick Sort which can degrade)\n- When stability matters (equal elements keep their original order)\n- When you're sorting linked lists (merge sort is ideal there)"
+      }
+    ]
+  },
+  {
+    "id": "quick-sort",
+    "title": "Quick Sort",
+    "category": "Sorting",
+    "difficulty": "Medium",
+    "tags": ["divide-and-conquer", "comparison", "in-place", "recursive"],
+    "summary": "Pick a pivot, partition elements around it, then recursively sort each partition.",
+    "complexity": { "time": "O(n log n) avg, O(n²) worst", "space": "O(log n)", "explanation": "Average case is O(n log n) with good pivot selection. Worst case O(n²) if pivot is always the min or max (already sorted array with naive pivot)." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## Quick Sort\n\nQuick Sort is a **divide-and-conquer** algorithm that sorts **in-place** — it rearranges the original array without needing extra space for copies.\n\n**The core idea:** Pick a **pivot** element, then rearrange so everything smaller is to its left and everything larger is to its right. Then recursively sort each side.\n\n**Example:**\n```\nInput:  [3, 6, 8, 10, 1, 2, 1]\nPivot:  3\nAfter partition:  [1, 2, 1, 3, 6, 8, 10]\n                         ↑ pivot in final position\n```\n\nQuick Sort is often faster in practice than Merge Sort despite the same average complexity, because it has better cache performance and no extra memory allocation."
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## The Partition Step\n\nThe heart of Quick Sort is **partitioning**. Given a pivot, we reorganize the array so:\n- All elements **< pivot** go left\n- The **pivot** goes to its correct final position\n- All elements **> pivot** go right\n\n### Lomuto Partition Scheme\n1. Choose the last element as pivot\n2. Walk a pointer `i` from the start\n3. Whenever we find an element ≤ pivot, swap it to position `i` and advance `i`\n4. Finally, place pivot at position `i`\n\n```\n[3, 1, 4, 1, 5, 2]  pivot = 2\n i\nCompare 3 > 2: skip\nCompare 1 ≤ 2: swap → [1, 3, 4, 1, 5, 2], i=1\nCompare 4 > 2: skip\nCompare 1 ≤ 2: swap → [1, 1, 4, 3, 5, 2], i=2\nCompare 5 > 2: skip\nPlace pivot:  → [1, 1, 2, 3, 5, 4]\n                      ↑ pivot in place!\n```\n\n### Pivot Choice Matters\n- **Bad pivot:** always smallest/largest → O(n²)\n- **Good pivot:** median → O(n log n)\n- Common strategy: **random pivot** or **median-of-three**"
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## Step-by-Step: Sorting [4, 2, 7, 1, 3]\n\n**Round 1 — pivot = 3 (last element):**\n```\n[4, 2, 7, 1, 3]\n```\n- 4 > 3: skip\n- 2 ≤ 3: swap with position 0 → [2, 4, 7, 1, 3], i=1  \n- 7 > 3: skip\n- 1 ≤ 3: swap with position 1 → [2, 1, 7, 4, 3], i=2\n- Place pivot 3 at position 2 → **[2, 1, 3, 4, 7]**\n\nPivot 3 is now in its final correct position!\n\n**Round 2 — sort left [2, 1], pivot = 1:**\n- 2 > 1: skip\n- Place pivot → **[1, 2]** ✓\n\n**Round 3 — sort right [4, 7], pivot = 7:**\n- 4 ≤ 7: swap with itself\n- Place pivot → **[4, 7]** ✓\n\n**Final:** [1, 2, 3, 4, 7] ✓"
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "These algorithms share key ideas with Quick Sort:",
+        "similarProblems": ["merge-sort", "binary-search", "master-theorem"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## Quick Sort Summary\n\n| Property | Value |\n|----------|-------|\n| Time (average) | O(n log n) |\n| Time (worst) | O(n²) |\n| Space | O(log n) |\n| Stable? | ❌ No |\n| In-place? | ✅ Yes |\n\n**Key insight:** The partition step places the pivot in its final position in O(n). Recursion depth averages O(log n) with good pivots.\n\n**Quick Sort vs Merge Sort:**\n- Quick Sort: faster in practice, in-place, but worst-case O(n²)\n- Merge Sort: guaranteed O(n log n), stable, but needs O(n) extra space"
+      }
+    ]
+  },
+  {
+    "id": "binary-search",
+    "title": "Binary Search",
+    "category": "Searching",
+    "difficulty": "Easy",
+    "tags": ["divide-and-conquer", "sorted", "logarithmic"],
+    "summary": "Efficiently find a target in a sorted array by repeatedly halving the search space.",
+    "complexity": { "time": "O(log n)", "space": "O(1)", "explanation": "Each step eliminates half the remaining candidates, so at most log₂(n) steps are needed." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## Binary Search\n\nBinary Search finds a target value in a **sorted** array by repeatedly cutting the search space in half.\n\n**The key requirement:** The array must be sorted.\n\n**Example:**\n```\nArray:  [1, 3, 5, 7, 9, 11, 13, 15]\nTarget: 7\n\nLinear search: check 1, 3, 5, 7 → 4 comparisons\nBinary search: check 7 (middle) → 1 comparison ✓\n```\n\nFor a million-element array, binary search needs at most **20 comparisons**. Linear search needs up to 1,000,000."
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## The Two-Pointer Approach\n\nMaintain a **low** and **high** pointer representing the current search window.\n\n1. Find the middle: `mid = (low + high) / 2`\n2. If `arr[mid] == target` → found it!\n3. If `arr[mid] < target` → target must be in the **right** half → `low = mid + 1`\n4. If `arr[mid] > target` → target must be in the **left** half → `high = mid - 1`\n5. Repeat until found or `low > high`\n\n```\nArray: [2, 4, 6, 8, 10, 12, 14]\nTarget: 10\n\nStep 1: low=0, high=6, mid=3 → arr[3]=8 < 10 → go right\nStep 2: low=4, high=6, mid=5 → arr[5]=12 > 10 → go left  \nStep 3: low=4, high=4, mid=4 → arr[4]=10 == 10 ✓ Found!\n```\n\n### Why does halving give O(log n)?\nAfter 1 step: n/2 elements remain\nAfter 2 steps: n/4 remain\nAfter k steps: n/2ᵏ remain\nWhen n/2ᵏ = 1 → k = log₂(n)"
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## Finding 6 in [1, 3, 5, 6, 7, 9, 11]\n\n```\nArray indices: 0  1  2  3  4  5   6\nValues:        1  3  5  6  7  9  11\n```\n\n**Step 1:** low=0, high=6\n- mid = (0+6)/2 = **3**\n- arr[3] = 6 == 6 ✓ **Found at index 3!**\n\nOnly 1 step needed because 6 was exactly at the midpoint.\n\n---\n\n## Finding 9 in [1, 3, 5, 6, 7, 9, 11]\n\n**Step 1:** low=0, high=6, mid=3 → arr[3]=6 < 9 → **go right** → low=4\n\n**Step 2:** low=4, high=6, mid=5 → arr[5]=9 == 9 ✓ **Found at index 5!**\n\n---\n\n## Finding 4 in [1, 3, 5, 6, 7, 9, 11] (not present)\n\n**Step 1:** low=0, high=6, mid=3 → arr[3]=6 > 4 → go left → high=2\n\n**Step 2:** low=0, high=2, mid=1 → arr[1]=3 < 4 → go right → low=2\n\n**Step 3:** low=2, high=2, mid=2 → arr[2]=5 > 4 → go left → high=1\n\n**low(2) > high(1)** → Element **not found** ✗"
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "Binary search applies wherever you can eliminate half the search space:",
+        "similarProblems": ["merge-sort", "quick-sort", "bfs"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## Binary Search Summary\n\n| Property | Value |\n|----------|-------|\n| Time | O(log n) |\n| Space | O(1) |\n| Requirement | Array must be **sorted** |\n\n**Key insight:** Each comparison eliminates half the remaining candidates, giving logarithmic performance.\n\n**Common mistakes:**\n- Forgetting to check that the array is sorted first\n- Off-by-one errors: use `mid = low + (high - low) / 2` to avoid integer overflow\n- Incorrect termination: loop while `low <= high` (not `<`)"
+      }
+    ]
+  },
+  {
+    "id": "bfs",
+    "title": "Breadth-First Search (BFS)",
+    "category": "Graphs",
+    "difficulty": "Medium",
+    "tags": ["graphs", "trees", "queue", "shortest-path", "level-order"],
+    "summary": "Explore a graph level by level using a queue, guaranteeing shortest path in unweighted graphs.",
+    "complexity": { "time": "O(V + E)", "space": "O(V)", "explanation": "Every vertex and edge is visited once. The queue holds at most O(V) vertices." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## Breadth-First Search\n\nBFS explores a graph **level by level** — it visits all neighbors of the current node before moving deeper. Think of it like ripples in water spreading outward from a stone.\n\n**The tool:** A **queue** (FIFO — first in, first out).\n\n**What it guarantees:** In an **unweighted** graph, BFS always finds the **shortest path** (fewest edges) between two nodes.\n\n**Example use cases:**\n- Finding shortest path in a maze\n- Social network: who is within 2 degrees of connection?\n- Web crawlers exploring pages by link distance"
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## The Algorithm\n\n1. Start at the source node, mark it **visited**, add to queue\n2. While the queue is not empty:\n   - Dequeue the front node\n   - For each unvisited neighbor: mark visited, enqueue it\n\n```\nGraph:  A — B — D\n        |       |\n        C — — — E\n\nBFS from A:\nQueue: [A]          Visited: {A}\nDequeue A → neighbors B, C\nQueue: [B, C]       Visited: {A, B, C}\nDequeue B → neighbor D\nQueue: [C, D]       Visited: {A, B, C, D}\nDequeue C → neighbor E\nQueue: [D, E]       Visited: {A, B, C, D, E}\nDequeue D → (no new neighbors)\nDequeue E → (no new neighbors)\nDone!\n```\n\n### Why queue gives shortest path\nAll level-1 nodes are processed before level-2, which are processed before level-3. So the first time BFS reaches any node, it's via the shortest route."
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## Finding Shortest Path: A → F\n\n```\n    A\n   / \\\n  B   C\n / \\   \\\nD   E   F\n```\n\n**BFS from A:**\n\n| Step | Dequeue | Queue after | Visited |\n|------|---------|-------------|----------|\n| 1 | A | [B, C] | A,B,C |\n| 2 | B | [C, D, E] | A,B,C,D,E |\n| 3 | C | [D, E, F] | A,B,C,D,E,F |\n| 4 | D | [E, F] | — |\n| 5 | E | [F] | — |\n| 6 | **F** | [] | **Found!** |\n\n**Shortest path to F:** A → C → F (2 edges)\n\nTo reconstruct the path, store a `parent` map: when you visit a node, record which node discovered it. Then trace back from F to A."
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "BFS is related to these graph/tree traversal algorithms:",
+        "similarProblems": ["dfs", "dijkstra", "bst"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## BFS Summary\n\n| Property | Value |\n|----------|-------|\n| Time | O(V + E) |\n| Space | O(V) |\n| Shortest path? | ✅ Yes (unweighted) |\n| Data structure | Queue (FIFO) |\n\n**Key insight:** Using a queue ensures you process all nodes at distance k before any nodes at distance k+1.\n\n**BFS vs DFS:**\n- BFS: shortest path, level-by-level, uses queue\n- DFS: explores deep first, uses stack (or recursion), better for cycle detection and topological sort"
+      }
+    ]
+  },
+  {
+    "id": "dfs",
+    "title": "Depth-First Search (DFS)",
+    "category": "Graphs",
+    "difficulty": "Medium",
+    "tags": ["graphs", "trees", "stack", "recursion", "cycle-detection"],
+    "summary": "Explore a graph by going as deep as possible before backtracking.",
+    "complexity": { "time": "O(V + E)", "space": "O(V)", "explanation": "Every vertex and edge is visited once. The call stack (or explicit stack) holds at most O(V) frames in the worst case." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## Depth-First Search\n\nDFS dives as deep as possible down one path before backtracking and trying another. Think of it like exploring a maze by always turning left until you hit a dead end, then backing up.\n\n**The tool:** A **stack** (or recursion, which uses the call stack).\n\n**What it's used for:**\n- Detecting cycles in a graph\n- Topological sorting (scheduling tasks with dependencies)\n- Finding connected components\n- Solving mazes and puzzles\n- Tree traversals (preorder, inorder, postorder)"
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## The Algorithm (Recursive)\n\n```\nDFS(node, visited):\n  mark node as visited\n  for each neighbor of node:\n    if neighbor not visited:\n      DFS(neighbor, visited)\n```\n\nThe recursion *is* the stack — each function call goes deeper, and returning is backtracking.\n\n## DFS Tree States\n\nWhen doing DFS, nodes have three states:\n- **White** — not yet visited\n- **Gray** — currently being explored (in the recursion stack)\n- **Black** — fully explored\n\n### Cycle Detection\nIf you ever encounter a **gray** node as a neighbor, you've found a **back edge** — a cycle!\n\n```\nA → B → C → A  (cycle!)\n    ↓\n    D\n\nDFS from A: visit A(gray) → B(gray) → C(gray) → A is gray → CYCLE DETECTED\n```\n\n### DFS vs BFS Order\n```\nGraph:  A — B — D\n        |\n        C — E\n\nBFS order: A, B, C, D, E  (level by level)\nDFS order: A, B, D, C, E  (deep first)\n```"
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## DFS Traversal on a Tree\n\n```\n        1\n       / \\\n      2   3\n     / \\   \\\n    4   5   6\n```\n\n**DFS (preorder — visit node BEFORE children):**\n\n```\nVisit 1 → recurse left\n  Visit 2 → recurse left\n    Visit 4 → no children, backtrack\n  recurse right\n    Visit 5 → no children, backtrack\nrecurse right\n  Visit 3 → recurse right\n    Visit 6 → no children, backtrack\n\nOrder: 1, 2, 4, 5, 3, 6\n```\n\n**Three DFS orders for trees:**\n- **Preorder:** node → left → right (1,2,4,5,3,6)\n- **Inorder:** left → node → right (4,2,5,1,3,6) ← gives sorted order for BST!\n- **Postorder:** left → right → node (4,5,2,6,3,1)"
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "DFS connects to these graph and tree algorithms:",
+        "similarProblems": ["bfs", "bst", "dijkstra"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## DFS Summary\n\n| Property | Value |\n|----------|-------|\n| Time | O(V + E) |\n| Space | O(V) |\n| Shortest path? | ❌ No |\n| Data structure | Stack / Recursion |\n\n**Key insight:** DFS commits to a path and only backtracks when forced. This makes it ideal for problems that need to explore complete paths (cycle detection, topological sort).\n\n**When to use DFS over BFS:**\n- You need to visit all nodes (not just closest)\n- You're doing topological sort\n- You're detecting cycles\n- You're doing tree traversal (preorder/inorder/postorder)"
+      }
+    ]
+  },
+  {
+    "id": "dijkstra",
+    "title": "Dijkstra's Algorithm",
+    "category": "Graphs",
+    "difficulty": "Hard",
+    "tags": ["graphs", "shortest-path", "greedy", "weighted", "priority-queue"],
+    "summary": "Find shortest paths from a source node to all other nodes in a weighted graph.",
+    "complexity": { "time": "O((V + E) log V)", "space": "O(V)", "explanation": "Each vertex is extracted from the min-heap once (O(V log V)), and each edge relaxation is O(log V) for the heap update." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## Dijkstra's Algorithm\n\nDijkstra's finds the **shortest weighted path** from a starting node to every other node in a graph. Unlike BFS (which counts edges), Dijkstra accounts for **edge weights** (distances, costs, times).\n\n**Real-world uses:**\n- GPS navigation (shortest driving route)\n- Network routing (least-cost packet path)\n- Game pathfinding\n\n**Requirement:** Edge weights must be **non-negative**. (For negative weights, use Bellman-Ford.)\n\n**Example:**\n```\n    A —4— B\n    |     |\n    2     1\n    |     |\n    C —3— D\n\nShortest from A: A→C (2), A→C→D (5), A→B (4), A→C→D→B (6? no, 5)\n```"
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## The Greedy Approach\n\nDijkstra is **greedy**: at each step, commit to the unvisited node with the smallest known distance.\n\n### Data Structures\n- **dist[]** — shortest known distance from source to each node (start: source=0, all others=∞)\n- **visited set** — nodes whose shortest path is finalized\n- **min-heap (priority queue)** — always gives you the unvisited node with smallest distance\n\n### The Algorithm\n```\n1. Set dist[source] = 0, all others = ∞\n2. Add source to priority queue\n3. While queue not empty:\n   a. Extract node u with minimum dist\n   b. Mark u as visited\n   c. For each neighbor v of u:\n      if dist[u] + weight(u,v) < dist[v]:\n        dist[v] = dist[u] + weight(u,v)  ← \"relax\" the edge\n        add v to priority queue\n```\n\n### Edge Relaxation\n\"Relaxing\" an edge means: if we found a shorter path to a neighbor via the current node, update its distance.\n\n```\ndist[v] = min(dist[v], dist[u] + w(u,v))\n```"
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## Finding Shortest Paths from A\n\n```\n    A\n   /|\\\n  2 | 6\n /  |  \\\nB   |   C\n|   4   |\n3   |   1\n|   |   |\nD —-+—- E\n    3\n```\nEdges: A-B:2, A-C:6, A-E:4, B-D:3, C-E:1, D-E:3\n\n**Initial:** dist = {A:0, B:∞, C:∞, D:∞, E:∞}\n\n**Step 1 — Extract A (dist=0):**\n- Relax A→B: dist[B] = 0+2 = **2**\n- Relax A→C: dist[C] = 0+6 = **6**\n- Relax A→E: dist[E] = 0+4 = **4**\n- Queue: [(B,2), (E,4), (C,6)]\n\n**Step 2 — Extract B (dist=2):**\n- Relax B→D: dist[D] = 2+3 = **5**\n- Queue: [(E,4), (D,5), (C,6)]\n\n**Step 3 — Extract E (dist=4):**\n- Relax E→C: dist[C] = min(6, 4+1) = **5** (improved!)\n- Relax E→D: dist[D] = min(5, 4+3) = 5 (no change)\n- Queue: [(D,5), (C,5)]\n\n**Final distances from A:** B=2, D=5, E=4, C=5"
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "Dijkstra is part of a family of graph algorithms:",
+        "similarProblems": ["bfs", "dfs", "bst"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## Dijkstra's Summary\n\n| Property | Value |\n|----------|-------|\n| Time | O((V+E) log V) |\n| Space | O(V) |\n| Handles negative weights? | ❌ No |\n| Strategy | Greedy |\n\n**Key insight:** By always expanding the closest unvisited node, we guarantee that when a node is finalized, we've found its true shortest path.\n\n**Limitations:**\n- Fails with negative edge weights (use Bellman-Ford)\n- Doesn't work on graphs with negative cycles\n\n**Why not just BFS?** BFS counts hops, not costs. Dijkstra correctly handles different edge weights."
+      }
+    ]
+  },
+  {
+    "id": "bst",
+    "title": "Binary Search Tree",
+    "category": "Trees",
+    "difficulty": "Medium",
+    "tags": ["trees", "binary-search", "recursive", "ordered"],
+    "summary": "A tree where every node's left subtree has smaller values and right subtree has larger values.",
+    "complexity": { "time": "O(log n) avg, O(n) worst", "space": "O(n)", "explanation": "Operations take O(h) where h is tree height. Balanced BST: h = O(log n). Degenerate (sorted input): h = O(n)." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## Binary Search Tree (BST)\n\nA BST is a binary tree with a crucial ordering property:\n- Everything in the **left subtree** is **less than** the node's value\n- Everything in the **right subtree** is **greater than** the node's value\n\nThis property holds for **every** node, not just the root.\n\n```\n        8\n       / \\\n      3   10\n     / \\    \\\n    1   6   14\n       / \\\n      4   7\n```\n\nThis enables O(log n) search, insertion, and deletion — as efficient as binary search, but in a dynamic structure that supports insertions and deletions."
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## Core Operations\n\n### Search\nStart at root. Go left if target < current, right if target > current.\n```\nSearch for 6:\nStart at 8 → 6 < 8 → go left\n  At 3 → 6 > 3 → go right\n    At 6 → found! ✓\n```\n\n### Insertion\nSearch for where the value would be, insert there as a leaf.\n```\nInsert 5:\nSearch: 8→left→3→right→6→left→4→right → null\nInsert 5 as right child of 4\n```\n\n### Deletion (3 cases)\n1. **Leaf node:** Simply remove it\n2. **One child:** Replace node with its child\n3. **Two children:** Replace with **inorder successor** (smallest in right subtree)\n\n### Inorder Traversal = Sorted Order!\nDFS inorder (left → node → right) on a BST produces a **sorted sequence**:\n```\nInorder of example tree: 1, 3, 4, 6, 7, 8, 10, 14\n```\n\n### The Degenerate Case\nIf you insert sorted data (1, 2, 3, 4, 5...), the BST becomes a linked list — O(n) operations. This is why **balanced BSTs** (AVL, Red-Black) exist."
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## Building a BST from [5, 3, 7, 1, 4, 6, 8]\n\n**Insert 5** (root):\n```\n5\n```\n\n**Insert 3** (3 < 5 → go left):\n```\n  5\n /\n3\n```\n\n**Insert 7** (7 > 5 → go right):\n```\n  5\n / \\\n3   7\n```\n\n**Insert 1** (1 < 5 → left; 1 < 3 → left):\n**Insert 4** (4 < 5 → left; 4 > 3 → right):\n**Insert 6** (6 > 5 → right; 6 < 7 → left):\n**Insert 8** (8 > 5 → right; 8 > 7 → right):\n\n```\n      5\n    /   \\\n   3     7\n  / \\   / \\\n 1   4 6   8\n```\n\n**Inorder traversal:** 1, 3, 4, 5, 6, 7, 8 ← sorted! ✓\n\n**Search for 4:** 5→left→3→right→4 ✓ (3 steps)"
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "BST connects to these tree and search concepts:",
+        "similarProblems": ["binary-search", "bfs", "dfs"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## BST Summary\n\n| Operation | Average | Worst |\n|-----------|---------|-------|\n| Search | O(log n) | O(n) |\n| Insert | O(log n) | O(n) |\n| Delete | O(log n) | O(n) |\n| Space | O(n) | O(n) |\n\n**Key insight:** The BST property enables binary-search-like navigation. Inorder traversal always produces a sorted sequence.\n\n**The balance problem:** Worst case O(n) happens with sorted input → tree degenerates to a linked list. Solution: self-balancing trees (AVL, Red-Black) maintain O(log n) height automatically."
+      }
+    ]
+  },
+  {
+    "id": "fibonacci-dp",
+    "title": "Fibonacci — Memoization vs Tabulation",
+    "category": "Dynamic Programming",
+    "difficulty": "Easy",
+    "tags": ["dynamic-programming", "memoization", "tabulation", "recursion", "overlapping-subproblems"],
+    "summary": "Learn the two DP techniques by computing Fibonacci numbers efficiently.",
+    "complexity": { "time": "O(n)", "space": "O(n) memo, O(1) optimized tabulation", "explanation": "Naive recursion recomputes subproblems exponentially. Memoization and tabulation each compute each subproblem exactly once." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## Dynamic Programming via Fibonacci\n\nFibonacci numbers: each number is the sum of the previous two.\n```\nF(0)=0, F(1)=1, F(2)=1, F(3)=2, F(4)=3, F(5)=5, F(6)=8...\n```\n\n**The naive recursive approach is catastrophically slow:**\n```\nF(5)\n├── F(4)\n│   ├── F(3)\n│   │   ├── F(2) ← computed again\n│   │   └── F(1)\n│   └── F(2) ← computed again!\n└── F(3) ← computed AGAIN!\n```\n\nF(50) requires over 2 trillion recursive calls!\n\n**Dynamic Programming** fixes this by storing results so we never recompute the same subproblem twice. Fibonacci is the perfect intro to the two DP techniques."
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## Two DP Approaches\n\n### 1. Memoization (Top-Down)\nKeep the recursive structure but **cache** results. Before computing, check if we already have the answer.\n\n```\nmemo = {}\nF(n):\n  if n in memo: return memo[n]\n  if n <= 1: return n\n  memo[n] = F(n-1) + F(n-2)\n  return memo[n]\n```\n\nEach subproblem is computed **once**, stored, and reused. Time: O(n), Space: O(n).\n\n### 2. Tabulation (Bottom-Up)\nForget recursion — build a table from the smallest subproblems up.\n\n```\ntable = [0, 1, 0, 0, ..., 0]  ← size n+1\nfor i from 2 to n:\n  table[i] = table[i-1] + table[i-2]\nreturn table[n]\n```\n\n**Optimization:** You only ever need the last two values — reduce space to O(1):\n```\na, b = 0, 1\nfor i in range(n-1):\n  a, b = b, a + b\nreturn b\n```\n\n### When to use which?\n- **Memoization:** natural when the recursive structure is clear; not all subproblems may be needed\n- **Tabulation:** better performance (no recursion overhead); required when recursion depth would cause stack overflow"
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## Computing F(6) = 8\n\n### Memoization trace:\n```\nCall F(6)\n  Call F(5)\n    Call F(4)\n      Call F(3)\n        Call F(2)\n          Call F(1) → return 1\n          Call F(0) → return 0\n        memo[2] = 1\n        Call F(1) → return 1\n      memo[3] = 2\n      Call F(2) → memo hit! return 1\n    memo[4] = 3\n    Call F(3) → memo hit! return 2\n  memo[5] = 5\n  Call F(4) → memo hit! return 3\nmemo[6] = 8\n```\n\n### Tabulation trace:\n```\ni:     0  1  2  3  4  5  6\ntable: 0  1  1  2  3  5  8\n\ni=2: table[2] = table[1]+table[0] = 1+0 = 1\ni=3: table[3] = table[2]+table[1] = 1+1 = 2\ni=4: table[4] = table[3]+table[2] = 2+1 = 3\ni=5: table[5] = table[4]+table[3] = 3+2 = 5\ni=6: table[6] = table[5]+table[4] = 5+3 = 8 ✓\n```"
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "The DP patterns you learned here apply directly to:",
+        "similarProblems": ["knapsack", "lcs", "coin-change"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## DP Techniques Summary\n\n| Approach | Direction | Space | Recursion? |\n|----------|-----------|-------|------------|\n| Naive recursion | Top-down | O(n) stack | Yes — exponential |\n| Memoization | Top-down | O(n) | Yes — but O(n) time |\n| Tabulation | Bottom-up | O(n) → O(1) | No |\n\n**The two DP requirements (Fibonacci has both):**\n1. **Overlapping subproblems** — same subproblems are solved repeatedly\n2. **Optimal substructure** — optimal solution is built from optimal sub-solutions\n\nThese same two properties appear in Knapsack, LCS, Coin Change, and most other DP problems."
+      }
+    ]
+  },
+  {
+    "id": "knapsack",
+    "title": "0/1 Knapsack",
+    "category": "Dynamic Programming",
+    "difficulty": "Medium",
+    "tags": ["dynamic-programming", "tabulation", "optimization", "subset"],
+    "summary": "Maximize value by selecting items with weights that fit within a capacity limit.",
+    "complexity": { "time": "O(n × W)", "space": "O(n × W)", "explanation": "n items × W capacity states, each computed in O(1). Can be space-optimized to O(W) using a 1D array." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## 0/1 Knapsack Problem\n\nYou're a thief with a backpack that holds **W pounds**. There are **n items**, each with a weight and a value. You want to maximize total value without exceeding the weight limit.\n\n**\"0/1\"** means each item is either taken (1) or left (0) — you can't take a fraction.\n\n**Example:**\n```\nCapacity W = 5 lbs\n\nItem  Weight  Value\n  A     2      6\n  B     2      10\n  C     3      12\n\nBest choice: B + C (2+3=5 lbs, value=22)\n```\n\nThis problem is **NP-hard** in general (no known polynomial solution), but when weights are integers, the DP solution runs in O(n × W) — **pseudo-polynomial** time."
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## The DP Table\n\nDefine: `dp[i][w]` = maximum value using the first `i` items with capacity `w`.\n\n**Recurrence:**\n```\nFor each item i (weight wᵢ, value vᵢ):\n\ndp[i][w] = \n  if wᵢ > w:  dp[i-1][w]           ← can't fit item i\n  otherwise:  max(\n    dp[i-1][w],                     ← don't take item i\n    dp[i-1][w - wᵢ] + vᵢ           ← take item i\n  )\n```\n\n### The key decision at each cell:\n**\"Is it better to take item i, or skip it?\"**\n\n- Skip item i: best value without it = `dp[i-1][w]`\n- Take item i: free up `wᵢ` weight, add value `vᵢ` = `dp[i-1][w-wᵢ] + vᵢ`\n\nTake whichever is larger."
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## W=5, Items: A(2,6), B(2,10), C(3,12)\n\n**DP table dp[i][w] — rows=items, cols=capacity 0..5:**\n\n```\n       w=0  w=1  w=2  w=3  w=4  w=5\ni=0     0    0    0    0    0    0\ni=A     0    0    6    6    6    6\ni=B     0    0   10   10   16   16\ni=C     0    0   10   12   16   22  ← answer!\n```\n\n**Reading the table:**\n\n`dp[A][w=2]`: weight of A (2) ≤ 2, so max(skip=0, take=0+6) = **6**\n\n`dp[B][w=4]`: weight of B (2) ≤ 4, so max(skip=dp[A][4]=6, take=dp[A][2]+10=6+10=16) = **16** (take both A and B)\n\n`dp[C][w=5]`: weight of C (3) ≤ 5, so max(skip=dp[B][5]=16, take=dp[B][2]+12=10+12=22) = **22** ✓\n\n**Answer: 22** (take B + C)"
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "Knapsack is the foundation for many DP problems:",
+        "similarProblems": ["fibonacci-dp", "lcs", "coin-change"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## Knapsack Summary\n\n| Property | Value |\n|----------|-------|\n| Time | O(n × W) |\n| Space | O(n × W) → O(W) optimized |\n| Type | Pseudo-polynomial |\n\n**Key insight:** The DP table captures all possible (items considered, capacity used) states. Each cell makes one binary decision: take the current item or skip it.\n\n**Space optimization:** Since `dp[i]` only depends on `dp[i-1]`, you can use a single 1D array, updated in reverse order of w to avoid overwriting values you still need."
+      }
+    ]
+  },
+  {
+    "id": "lcs",
+    "title": "Longest Common Subsequence",
+    "category": "Dynamic Programming",
+    "difficulty": "Medium",
+    "tags": ["dynamic-programming", "strings", "tabulation", "subsequence"],
+    "summary": "Find the longest sequence of characters that appears in both strings (in order, not necessarily contiguous).",
+    "complexity": { "time": "O(m × n)", "space": "O(m × n)", "explanation": "m and n are the lengths of the two strings. Each cell in the m×n table is computed in O(1)." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## Longest Common Subsequence (LCS)\n\nA **subsequence** keeps characters in order but doesn't require them to be adjacent.\n\n```\nString: ABCDE\nSubsequences: ACE, BD, ABCDE, A, ... (but not BAC — order matters)\n```\n\nGiven two strings, find the **longest subsequence they share**.\n\n**Example:**\n```\nX = \"ABCBDAB\"\nY = \"BDCAB\"\n\nLCS = \"BCAB\" or \"BDAB\" (length 4)\n```\n\n**Applications:**\n- `diff` command (comparing file versions)\n- DNA sequence alignment in bioinformatics\n- Spell checkers and plagiarism detection"
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## The DP Recurrence\n\nDefine: `dp[i][j]` = length of LCS of `X[0..i-1]` and `Y[0..j-1]`\n\n**Recurrence:**\n```\nif X[i-1] == Y[j-1]:          ← characters match!\n  dp[i][j] = dp[i-1][j-1] + 1  ← extend LCS by 1\nelse:                           ← no match\n  dp[i][j] = max(dp[i-1][j], dp[i][j-1])  ← skip one char\n```\n\n**Intuition:**\n- **Match:** If the current characters are equal, they extend the LCS found so far (diagonal in table).\n- **No match:** The LCS is the best we can do by either skipping the current char of X or skipping the current char of Y.\n\n### Reading back the LCS\nAfter filling the table, trace back from `dp[m][n]`:\n- If characters matched → go diagonal, add character to LCS\n- Else → go in the direction of the larger value (up or left)"
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## LCS of \"AGCT\" and \"ACAT\"\n\n**Table dp[i][j]:**\n```\n     \"\" A  C  A  T\n\"\"    0  0  0  0  0\nA     0  1  1  1  1\nG     0  1  1  1  1\nC     0  1  2  2  2\nT     0  1  2  2  3\n```\n\n**Key cells:**\n- `dp[A][A]`: A==A → diagonal+1 = 0+1 = **1**\n- `dp[C][C]`: C==C → diagonal+1 = 1+1 = **2**\n- `dp[T][T]`: T==T → diagonal+1 = 2+1 = **3**\n- `dp[G][A]`: G≠A → max(dp[G-1][A], dp[G][\"\"]) = max(1,0) = **1**\n\n**LCS length = 3**\n\n**Traceback from dp[4][4]=3:**\n- T==T → take T, go diagonal → (3,3)\n- C==A? No → dp[3][2]=2 vs dp[2][3]=1 → go left → (3,2)\n- C==C → take C, go diagonal → (2,1)\n- G==A? No → dp[1][1]=1 vs dp[2][0]=0 → go up → (1,1)\n- A==A → take A, go diagonal → (0,0)\n\n**LCS = \"ACT\"** ✓"
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "LCS is foundational to these DP string problems:",
+        "similarProblems": ["fibonacci-dp", "knapsack", "coin-change"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## LCS Summary\n\n| Property | Value |\n|----------|-------|\n| Time | O(m × n) |\n| Space | O(m × n) → O(min(m,n)) optimized |\n\n**Key insight:** When characters match, we extend a shorter LCS. When they don't, we take the best result from skipping one character in either string.\n\n**Related problems that use LCS:**\n- **Edit Distance (Levenshtein):** minimum insertions/deletions/substitutions to convert one string to another\n- **Shortest Common Supersequence:** shortest string containing both strings as subsequences\n- **Longest Palindromic Subsequence:** LCS of string with its reverse"
+      }
+    ]
+  },
+  {
+    "id": "coin-change",
+    "title": "Coin Change",
+    "category": "Dynamic Programming",
+    "difficulty": "Medium",
+    "tags": ["dynamic-programming", "tabulation", "greedy-fails", "unbounded-knapsack"],
+    "summary": "Find the minimum number of coins needed to make a target amount.",
+    "complexity": { "time": "O(amount × coins)", "space": "O(amount)", "explanation": "For each amount from 1 to target, we try each coin denomination. Space is the dp array of size amount+1." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## Coin Change Problem\n\nGiven coin denominations and a target amount, find the **minimum number of coins** to make that amount. You have unlimited coins of each denomination.\n\n**Example:**\n```\nCoins: [1, 5, 6, 9]\nAmount: 11\n\nGreedy (take largest first): 9+1+1 = 3 coins\nOptimal: 5+6 = 2 coins ← greedy fails!\n```\n\nThis is a classic example where the **greedy approach fails** and DP is necessary.\n\n**Why greedy fails:** Taking the largest coin locally doesn't always lead to the global minimum."
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## The DP Approach\n\nDefine: `dp[a]` = minimum coins needed to make amount `a`\n\n**Recurrence:**\n```\ndp[0] = 0          ← zero coins to make amount 0\ndp[a] = min over all coins c where c ≤ a:\n          dp[a - c] + 1\n```\n\n**Intuition:** To make amount `a`, we try using each coin `c`. If we use coin `c`, we need `dp[a-c]` coins for the remaining amount, plus 1 for the coin we just used.\n\n**Building the table bottom-up:**\n```\nCoins: [1, 5, 6, 9], Amount: 11\n\ndp[0] = 0\ndp[1] = dp[0]+1 = 1  (use coin 1)\ndp[2] = dp[1]+1 = 2  (use coin 1)\n...\ndp[5] = dp[0]+1 = 1  (use coin 5)\ndp[6] = dp[0]+1 = 1  (use coin 6)\n...\ndp[11] = min(dp[10]+1, dp[6]+1, dp[5]+1, dp[2]+1)\n       = min(2+1, 1+1, 1+1, 2+1)\n       = min(3, 2, 2, 3) = 2  (use coins 5+6)\n```"
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## Coins [1, 3, 4], Amount = 6\n\n**Building dp table:**\n```\nAmount: 0  1  2  3  4  5  6\ndp:     0  1  2  1  1  2  2\n```\n\n**Step by step:**\n- dp[1]: try coin 1 → dp[0]+1=1. Answer: **1**\n- dp[2]: try coin 1 → dp[1]+1=2. Answer: **2**\n- dp[3]: try coin 1→dp[2]+1=3; try coin 3→dp[0]+1=1. Answer: **1**\n- dp[4]: try coin 1→dp[3]+1=2; try coin 3→dp[1]+1=2; try coin 4→dp[0]+1=1. Answer: **1**\n- dp[5]: try coin 1→dp[4]+1=2; try coin 3→dp[2]+1=3; try coin 4→dp[1]+1=2. Answer: **2**\n- dp[6]: try coin 1→dp[5]+1=3; try coin 3→dp[3]+1=2; try coin 4→dp[2]+1=3. Answer: **2**\n\n**2 coins to make 6:** Use 3+3 or 4+... wait, 4+? No. 3+3=6 ✓\n\n**Traceback:** dp[6]=2 via coin 3 → dp[3]=1 via coin 3 → dp[0]=0 ✓\nCoins used: **3, 3**"
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "Coin change connects to these DP and greedy problems:",
+        "similarProblems": ["knapsack", "fibonacci-dp", "lcs"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## Coin Change Summary\n\n| Property | Value |\n|----------|-------|\n| Time | O(amount × |coins|) |\n| Space | O(amount) |\n| Greedy works? | ❌ Not in general |\n\n**Key insight:** For each target amount, try every coin denomination and pick the one that leads to the minimum. The DP table encodes \"what's the cheapest way to make every sub-amount.\"\n\n**When does greedy work for coins?** Only for canonical coin systems like US currency (pennies, nickels, dimes, quarters). For arbitrary denominations, always use DP."
+      }
+    ]
+  },
+  {
+    "id": "tower-of-hanoi",
+    "title": "Tower of Hanoi",
+    "category": "Recursion",
+    "difficulty": "Easy",
+    "tags": ["recursion", "divide-and-conquer", "exponential"],
+    "summary": "Move n disks from source to destination using a helper peg, with smaller disks always on top.",
+    "complexity": { "time": "O(2ⁿ)", "space": "O(n)", "explanation": "T(n) = 2T(n-1) + 1 which solves to 2ⁿ - 1 moves. Stack depth is O(n)." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## Tower of Hanoi\n\nYou have three pegs (A, B, C) and n disks stacked on peg A, largest at bottom. Goal: move all disks to peg C.\n\n**Rules:**\n1. Move only one disk at a time\n2. Never place a larger disk on a smaller one\n\n```\nStart:         End:\nA    B    C    A    B    C\n|    |    |    |    |    |\n=    |    |    |    |    =\n==   |    |    |    |   ==\n===  |    |    |    |  ===\n```\n\nFor n disks, the minimum number of moves is **2ⁿ - 1**. For 64 disks, that's 18 quintillion moves!"
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## The Recursive Insight\n\nTo move n disks from A to C using B as helper:\n\n1. Move the top **n-1 disks** from A to B (using C as helper)\n2. Move the **largest disk** (disk n) from A to C\n3. Move the **n-1 disks** from B to C (using A as helper)\n\n```\nHanoi(n, source, dest, helper):\n  if n == 1:\n    move disk from source to dest\n    return\n  Hanoi(n-1, source, helper, dest)  ← step 1\n  move disk n from source to dest    ← step 2\n  Hanoi(n-1, helper, dest, source)  ← step 3\n```\n\n### Why This Works\nThe recursion is valid because:\n- We never violate the rules (n-1 disks are all smaller than disk n)\n- The base case (n=1) is trivially correct\n- Each subproblem is a smaller version of the same problem\n\n### Recurrence Relation\n```\nT(1) = 1\nT(n) = 2T(n-1) + 1\n\nSolves to: T(n) = 2ⁿ - 1\n```\nThis is the **Master Theorem** in action."
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## n=3: Move from A to C\n\n```\nHanoi(3, A, C, B)\n├─ Hanoi(2, A, B, C)          ← move top 2 from A to B\n│  ├─ Hanoi(1, A, C, B)  → Move disk 1: A→C\n│  ├─ Move disk 2: A→B\n│  └─ Hanoi(1, C, B, A)  → Move disk 1: C→B\n├─ Move disk 3: A→C\n└─ Hanoi(2, B, C, A)          ← move top 2 from B to C\n   ├─ Hanoi(1, B, A, C)  → Move disk 1: B→A\n   ├─ Move disk 2: B→C\n   └─ Hanoi(1, A, C, B)  → Move disk 1: A→C\n```\n\n**The 7 moves (2³-1=7):**\n1. Disk 1: A → C\n2. Disk 2: A → B\n3. Disk 1: C → B\n4. Disk 3: A → C ← the big one!\n5. Disk 1: B → A\n6. Disk 2: B → C\n7. Disk 1: A → C ✓"
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "Tower of Hanoi demonstrates patterns found in:",
+        "similarProblems": ["master-theorem", "merge-sort", "fibonacci-dp"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## Tower of Hanoi Summary\n\n| Property | Value |\n|----------|-------|\n| Moves | 2ⁿ - 1 |\n| Time | O(2ⁿ) |\n| Space (stack) | O(n) |\n\n**Key insight:** The problem decomposes into two smaller versions of itself plus one constant-work step. This gives the recurrence T(n) = 2T(n-1) + 1.\n\n**The important lesson:** Not all recursive problems are efficient. Tower of Hanoi is inherently exponential — there's no way to solve it in less than 2ⁿ-1 moves."
+      }
+    ]
+  },
+  {
+    "id": "master-theorem",
+    "title": "Master Theorem",
+    "category": "Recursion",
+    "difficulty": "Medium",
+    "tags": ["recursion", "divide-and-conquer", "recurrence", "analysis"],
+    "summary": "A formula for solving recurrence relations of the form T(n) = aT(n/b) + f(n).",
+    "complexity": { "time": "N/A — this is an analysis tool, not an algorithm", "space": "N/A", "explanation": "The Master Theorem gives you the closed-form solution to divide-and-conquer recurrences in O(1) reasoning steps." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## The Master Theorem\n\nMany divide-and-conquer algorithms have recurrences of the form:\n```\nT(n) = a·T(n/b) + f(n)\n```\nWhere:\n- **a** = number of subproblems\n- **b** = factor by which input shrinks\n- **f(n)** = work done outside recursive calls\n\n**Examples:**\n- Merge Sort: T(n) = 2T(n/2) + O(n) → a=2, b=2, f(n)=n\n- Binary Search: T(n) = T(n/2) + O(1) → a=1, b=2, f(n)=1\n- Tower of Hanoi: T(n) = 2T(n-1) + O(1) ← doesn't fit the form exactly\n\nThe Master Theorem lets you solve these in seconds."
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## The Three Cases\n\nCompare **f(n)** to **n^(log_b a)** (the \"critical exponent\"):\n\n### Case 1: f(n) = O(n^(log_b a - ε)) for some ε > 0\nThe recursion dominates. **T(n) = Θ(n^log_b a)**\n\n### Case 2: f(n) = Θ(n^(log_b a))\nThey're equal. **T(n) = Θ(n^(log_b a) · log n)**\n\n### Case 3: f(n) = Ω(n^(log_b a + ε)) for some ε > 0\nThe work outside dominates. **T(n) = Θ(f(n))**\n\n---\n\n### Intuition\nThink of it as a competition between two forces:\n- **Top-down work:** the recursive calls create a tree of subproblems\n- **Bottom-up work:** f(n) is the work at each level\n\nWhichever dominates determines the total complexity:\n- Case 1: leaves dominate (many subproblems, little per-level work)\n- Case 2: tie — each level contributes equally, log n levels\n- Case 3: root dominates (few subproblems, heavy per-level work)"
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## Applying the Master Theorem\n\n### Merge Sort: T(n) = 2T(n/2) + n\na=2, b=2, f(n)=n\n\ncritical exponent = log₂(2) = **1**\n\nn^1 = n. Compare f(n)=n to n^1=n → **equal** → Case 2!\n\n**T(n) = Θ(n log n)** ✓\n\n---\n\n### Binary Search: T(n) = T(n/2) + 1\na=1, b=2, f(n)=1\n\ncritical = log₂(1) = **0**\n\nn^0 = 1. Compare f(n)=1 to n^0=1 → **equal** → Case 2!\n\n**T(n) = Θ(log n)** ✓\n\n---\n\n### Strassen's Matrix Multiply: T(n) = 7T(n/2) + n²\na=7, b=2, f(n)=n²\n\ncritical = log₂(7) ≈ **2.807**\n\nn^2 vs n^2.807 → f(n) = O(n^(2.807-ε)) → **Case 1!**\n\n**T(n) = Θ(n^log₂7) ≈ Θ(n^2.807)** — faster than naive O(n³)! ✓\n\n---\n\n### Doesn't fit: T(n) = 2T(n-1) + 1 (Tower of Hanoi)\nThis decreases by subtraction, not division — Master Theorem doesn't apply. Solve by substitution: T(n) = 2ⁿ - 1."
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "The Master Theorem applies directly to these algorithms:",
+        "similarProblems": ["merge-sort", "quick-sort", "binary-search"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## Master Theorem Summary\n\nFor T(n) = aT(n/b) + f(n):\n\n| Case | Condition | Result |\n|------|-----------|--------|\n| 1 | f(n) < n^(log_b a) polynomially | Θ(n^log_b a) |\n| 2 | f(n) = Θ(n^(log_b a)) | Θ(n^(log_b a) · log n) |\n| 3 | f(n) > n^(log_b a) polynomially | Θ(f(n)) |\n\n**Quick algorithm reference:**\n- Merge Sort: Case 2 → O(n log n)\n- Binary Search: Case 2 → O(log n)\n- Strassen: Case 1 → O(n^2.807)\n- Naive matrix multiply: T(n)=8T(n/2)+n² → Case 1 → O(n³)"
+      }
+    ]
+  },
+  {
+    "id": "p-vs-np",
+    "title": "P vs NP",
+    "category": "NP-Complete",
+    "difficulty": "Hard",
+    "tags": ["complexity", "np", "decision-problems", "polynomial-time"],
+    "summary": "The most famous unsolved question in computer science: are problems easy to verify also easy to solve?",
+    "complexity": { "time": "Unknown — this is the open question", "space": "N/A", "explanation": "If P=NP, many currently exponential problems would become polynomial. The million-dollar Clay Millennium Prize awaits a proof either way." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## P vs NP — The Big Question\n\nThis is the most famous unsolved problem in computer science. It asks:\n\n> **If a solution to a problem can be verified quickly, can it also be found quickly?**\n\n**P** = problems solvable in polynomial time (\"easy to solve\")\n**NP** = problems verifiable in polynomial time (\"easy to check\")\n\n**A concrete example — Sudoku:**\n- Given a solved Sudoku: you can **verify** it's correct in seconds ✓\n- Given a blank Sudoku: can you always **find** the solution quickly? 🤷\n\nWe know P ⊆ NP (if you can solve it fast, you can verify it fast). The question is: does NP ⊆ P?\n\n**Why it matters:** If P=NP, encryption breaks, mathematical proofs could be found automatically, drug discovery becomes trivial. Most researchers believe P ≠ NP, but no one has proved it."
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## Formal Definitions\n\n### P (Polynomial Time)\nProblems solvable by a deterministic algorithm in O(nᵏ) for some constant k.\n\nExamples: sorting, shortest path, primality testing\n\n### NP (Nondeterministic Polynomial)\nProblems where a **proposed solution** can be verified in polynomial time.\n\nEquivalently: problems solvable by a **nondeterministic** Turing machine in polynomial time — imagine a machine that can \"guess\" the right answer and then verify it.\n\n### NP-Hard\nAt least as hard as every problem in NP. If you can solve it in polynomial time, you can solve ALL of NP in polynomial time.\n\n### NP-Complete\n**Both** NP-Hard AND in NP. These are the hardest problems in NP.\n\n```\n       All problems\n   ┌───────────────────────┐\n   │         NP            │\n   │  ┌─────────────────┐  │\n   │  │   NP-Complete   │  │\n   │  │  ┌───────────┐  │  │\n   │  │  │     P     │  │  │\n   │  │  └───────────┘  │  │\n   │  └─────────────────┘  │\n   └───────────────────────┘\n   (Assuming P ≠ NP)\n```\n\n### Reductions\nTo prove problem X is NP-Hard: show that if you could solve X in polynomial time, you could solve a known NP-Hard problem in polynomial time. This is a **polynomial-time reduction**."
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## Verifying vs Solving: Traveling Salesman\n\n**Problem:** Given n cities and distances, find the shortest route visiting every city exactly once.\n\n**Verification (easy):** Given a proposed tour:\n- Check it visits all n cities: O(n)\n- Calculate total distance: O(n)\n- Compare to claimed length: O(1)\n✓ **Verification is O(n) — polynomial!** → TSP is in NP\n\n**Finding a solution (hard):** \n- Brute force: try all (n-1)! permutations → O(n!)\n- Best known exact algorithm: O(2ⁿ · n²) — still exponential\n- No polynomial algorithm is known\n\n## The Gap\n```\nVerify TSP tour:  O(n)       ← fast\nFind best TSP:    O(2ⁿ·n²)  ← currently exponential\n```\n\nP vs NP asks: is this gap real, or could we find a polynomial algorithm if we were clever enough?\n\n## Boolean Satisfiability (SAT) — The First NP-Complete Problem\nCook's Theorem (1971): SAT was proven to be NP-Complete, meaning **every NP problem can be reduced to SAT**. This anchored the entire theory of NP-Completeness."
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "P vs NP is the foundation for these NP-Complete problems:",
+        "similarProblems": ["tsp", "3sat", "vertex-cover"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## P vs NP Summary\n\n| Class | Definition | Example |\n|-------|-----------|----------|\n| P | Solvable in poly time | Sorting, shortest path |\n| NP | Verifiable in poly time | Sudoku, TSP |\n| NP-Hard | As hard as anything in NP | Halting problem |\n| NP-Complete | NP ∩ NP-Hard | TSP, 3-SAT, Knapsack |\n\n**The open question:** Is every problem whose solution is quickly verifiable also quickly solvable?\n\n**Most researchers believe:** P ≠ NP — the verification-solving gap is real.\n\n**Practical implication:** NP-Complete problems require exponential time (as far as we know). In practice, use approximation algorithms or heuristics for these."
+      }
+    ]
+  },
+  {
+    "id": "tsp",
+    "title": "Traveling Salesman Problem",
+    "category": "NP-Complete",
+    "difficulty": "Hard",
+    "tags": ["np-complete", "optimization", "approximation", "combinatorial"],
+    "summary": "Find the shortest route visiting all cities exactly once — a canonical NP-Complete optimization problem.",
+    "complexity": { "time": "O(n!) brute force, O(2ⁿ·n²) DP, O(n² log n) approximation", "space": "O(2ⁿ·n) for DP", "explanation": "No known polynomial algorithm. The Held-Karp DP is the best exact algorithm. Christofides' algorithm gives a 3/2 approximation." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## Traveling Salesman Problem (TSP)\n\nA salesperson must visit n cities exactly once and return home. What is the shortest possible route?\n\n```\nCities: A, B, C, D\nDistances:\n  A-B: 10,  A-C: 15,  A-D: 20\n  B-C: 35,  B-D: 25\n  C-D: 30\n\nSome tours:\nA→B→C→D→A: 10+35+30+20 = 95\nA→B→D→C→A: 10+25+30+15 = 80  ← better\nA→C→B→D→A: 15+35+25+20 = 95\n```\n\nFor small n this is manageable. For n=20, there are over 60 quadrillion possible tours."
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## Why TSP is NP-Complete\n\nTSP is NP-Complete because:\n1. **In NP:** Given a tour and a bound k, we can verify \"is this tour ≤ k?\" in O(n) time\n2. **NP-Hard:** The Hamiltonian cycle problem (does a route visiting all nodes exist?) reduces to TSP in polynomial time\n\n## Approaches\n\n### Brute Force: O(n!)\nTry all (n-1)! permutations. Exact but unusable for n > 15.\n\n### Held-Karp DP: O(2ⁿ · n²)\nUse bitmask DP: `dp[mask][i]` = shortest path visiting exactly the cities in `mask`, ending at city `i`.\nBetter than brute force but still exponential.\n\n### Nearest Neighbor Heuristic (Greedy)\nStart at a city. Always go to the nearest unvisited city. Fast (O(n²)) but not optimal — can give bad results.\n\n### Christofides' Algorithm: 3/2 approximation\nThe best known polynomial approximation for metric TSP. Guarantees the tour is at most 1.5× optimal.\n\n### Key Insight\nFor practical large-scale TSP (logistics, circuit design), we accept **near-optimal** solutions via:\n- Local search (2-opt, 3-opt swaps)\n- Simulated annealing\n- Genetic algorithms"
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## Nearest Neighbor on 5 Cities\n\n```\nCities and distances:\n      A    B    C    D    E\n  A   0   10   15   20    8\n  B  10    0   35   25   12\n  C  15   35    0   30   22\n  D  20   25   30    0   16\n  E   8   12   22   16    0\n```\n\n**Nearest Neighbor starting at A:**\n- At A: nearest unvisited = **E** (dist 8) → go to E\n- At E: nearest unvisited = **B** (dist 12) → go to B  \n- At B: nearest unvisited = **D** (dist 25) → go to D\n- At D: nearest unvisited = **C** (dist 30) → go to C\n- Return to A (dist 15)\n\n**Tour: A→E→B→D→C→A = 8+12+25+30+15 = 90**\n\n**Optimal tour:** A→E→B→D→C→A... let's check A→B→E→D→C→A = 10+12+16+30+15 = 83\n\nNearest neighbor found 90, optimal is 83 — **~8% suboptimal** in this case."
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "TSP connects to these NP-Complete and graph problems:",
+        "similarProblems": ["p-vs-np", "3sat", "vertex-cover"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## TSP Summary\n\n| Approach | Time | Optimal? |\n|----------|------|----------|\n| Brute force | O(n!) | ✅ Yes |\n| Held-Karp DP | O(2ⁿ·n²) | ✅ Yes |\n| Nearest Neighbor | O(n²) | ❌ Approximation |\n| Christofides | O(n³) | ❌ ≤ 1.5× optimal |\n\n**Key insight:** TSP is NP-Complete, so no polynomial exact algorithm is known. In practice, use approximation algorithms or heuristics — perfection is the enemy of good here.\n\n**Real-world impact:** Package delivery routing (FedEx, UPS), circuit board drilling, DNA sequencing, telescope scheduling all reduce to TSP-like problems."
+      }
+    ]
+  },
+  {
+    "id": "3sat",
+    "title": "3-SAT",
+    "category": "NP-Complete",
+    "difficulty": "Hard",
+    "tags": ["np-complete", "satisfiability", "reduction", "boolean-logic"],
+    "summary": "Can we assign true/false values to variables so that a boolean formula (in 3-CNF) is satisfied?",
+    "complexity": { "time": "O(2ⁿ) brute force, O(1.307ⁿ) best known", "space": "O(n)", "explanation": "3-SAT is the prototypical NP-Complete problem. No polynomial algorithm is known. Best known algorithms are still exponential, just with a smaller base." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## 3-SAT (3-Satisfiability)\n\n3-SAT is arguably **the** most important NP-Complete problem — it was the first proven NP-Complete (Cook's Theorem, 1971), and thousands of other problems are proven NP-Complete by reducing from it.\n\n**The problem:** Given a boolean formula in **3-CNF form**, is there an assignment of true/false to variables that makes it true?\n\n**3-CNF (3-Conjunctive Normal Form):** AND of clauses, each clause is OR of exactly 3 literals.\n\n**Example:**\n```\n(x₁ ∨ x₂ ∨ ¬x₃) ∧ (¬x₁ ∨ x₃ ∨ x₄) ∧ (x₂ ∨ ¬x₃ ∨ ¬x₄)\n\nDoes there exist values for x₁, x₂, x₃, x₄ making this TRUE?\n```\n\nVerifying a proposed assignment is easy (O(n)). Finding one is hard."
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## SAT vs 2-SAT vs 3-SAT\n\nThe number of literals per clause matters enormously:\n\n| Problem | Clause size | Complexity |\n|---------|------------|------------|\n| 1-SAT | 1 literal | O(n) — trivial |\n| 2-SAT | 2 literals | O(V+E) — polynomial! |\n| 3-SAT | 3 literals | NP-Complete |\n\n2-SAT can be solved with a clever graph algorithm (strongly connected components). Adding one more literal per clause pushes it into NP-Complete. This is a striking example of how small structural differences create massive complexity gaps.\n\n## Why 3-SAT is the \"Root\" NP-Complete Problem\n\nCook's Theorem shows: **any NP problem can be reduced to 3-SAT in polynomial time**.\n\nThis means:\n- If you have a poly-time SAT solver, you have a poly-time solver for ALL NP problems\n- To prove X is NP-Hard: reduce 3-SAT to X (show that solving X would solve 3-SAT)\n\n## The Reduction Chain\n```\n3-SAT → Independent Set → Vertex Cover → Clique\n      → Hamiltonian Cycle → TSP\n      → 3-Coloring\n      → Knapsack (decision version)\n      → ... (thousands more)\n```"
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## Solving a Small 3-SAT Instance\n\n**Formula:**\n```\nF = (x ∨ y ∨ z) ∧ (¬x ∨ ¬y ∨ z) ∧ (x ∨ ¬y ∨ ¬z)\n```\n\n**Try x=T, y=F, z=T:**\n- Clause 1: T ∨ F ∨ T = **T** ✓\n- Clause 2: F ∨ T ∨ T = **T** ✓  \n- Clause 3: T ∨ T ∨ F = **T** ✓\n\n**SATISFIABLE** with x=T, y=F, z=T ✓\n\n---\n\n**An UNSATISFIABLE formula:**\n```\nF = (x ∨ y) ∧ (x ∨ ¬y) ∧ (¬x ∨ y) ∧ (¬x ∨ ¬y)\n```\n(This is actually 2-SAT for illustration)\n\n| x | y | C1 | C2 | C3 | C4 |\n|---|---|----|----|----| ---|\n| T | T | T  | T  | T  | F  | ✗\n| T | F | T  | T  | F  | T  | ✗\n| F | T | T  | F  | T  | T  | ✗\n| F | F | F  | T  | T  | T  | ✗\n\nAll 4 assignments fail → **UNSATISFIABLE**"
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "3-SAT is the root of the NP-Complete reduction tree:",
+        "similarProblems": ["p-vs-np", "tsp", "vertex-cover"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## 3-SAT Summary\n\n| Property | Value |\n|----------|-------|\n| Class | NP-Complete |\n| Best exact algorithm | O(1.307ⁿ) |\n| 2-SAT solvable? | ✅ Yes, O(V+E) |\n| Cook's Theorem | Every NP problem reduces to 3-SAT |\n\n**Key insight:** 3-SAT is the gateway problem — proving NP-Completeness for most other problems goes through 3-SAT.\n\n**In practice:** Modern SAT solvers (DPLL, CDCL algorithms) can handle instances with millions of variables in real-world problems, even though worst-case is exponential. This is why SAT solvers are used in chip verification, AI planning, and cryptanalysis."
+      }
+    ]
+  },
+  {
+    "id": "vertex-cover",
+    "title": "Vertex Cover",
+    "category": "NP-Complete",
+    "difficulty": "Hard",
+    "tags": ["np-complete", "graphs", "approximation", "reduction"],
+    "summary": "Find the smallest set of vertices such that every edge has at least one endpoint in the set.",
+    "complexity": { "time": "O(2ᵏ · n) for k-size cover", "space": "O(n)", "explanation": "The decision version (does a cover of size ≤ k exist?) is NP-Complete. The 2-approximation algorithm runs in O(E) time." },
+    "steps": [
+      {
+        "id": "intro",
+        "title": "Introduction",
+        "content": "## Vertex Cover\n\nGiven a graph, find the smallest set of vertices S such that every edge has **at least one endpoint in S** — S \"covers\" all edges.\n\n**Example:**\n```\n    A\n   / \\\n  B   C\n  |   |\n  D - E\n\nEdges: AB, AC, BD, CE, DE\n\nVertex cover {B, C, D}: \n  AB covered by B ✓\n  AC covered by C ✓\n  BD covered by B ✓  (and D)\n  CE covered by C ✓\n  DE covered by D ✓\n  Size: 3\n\nSmaller cover {B, C, E}:\n  AB covered by B ✓\n  AC covered by C ✓\n  BD covered by B ✓\n  CE covered by C ✓  (and E)\n  DE covered by E ✓\n  Size: 3 — same!\n\nMinimum vertex cover has size 3.\n```\n\n**Real-world uses:** Network monitoring (place sensors to observe all connections), security cameras (cover all corridors)."
+      },
+      {
+        "id": "concepts",
+        "title": "Key Concepts",
+        "content": "## NP-Completeness of Vertex Cover\n\nDecision version: \"Does a vertex cover of size ≤ k exist?\"\n\n**In NP:** Given a proposed set S of size k, verify all edges are covered in O(E) time.\n\n**NP-Hard:** Vertex Cover reduces from Independent Set (itself NP-Hard):\n\n**Key fact:** S is a vertex cover of G ↔ V \\ S is an independent set of G\n\n(Every edge must be covered by S means every edge has at most one endpoint NOT in S — exactly the independent set condition on V\\S.)\n\n## The 2-Approximation Algorithm\n\n```\nCover = {}\nWhile there are uncovered edges:\n  Pick any uncovered edge (u, v)\n  Add BOTH u and v to Cover\n  Remove all edges incident to u or v\nReturn Cover\n```\n\n**Why this is a 2-approximation:**\n- The edges we pick form a **matching** (no two share a vertex)\n- Any vertex cover must include at least one endpoint from each matching edge\n- We included BOTH endpoints → at most 2× optimal\n\nThis is an elegant example of an approximation algorithm with a provable guarantee."
+      },
+      {
+        "id": "example",
+        "title": "Worked Example",
+        "content": "## 2-Approximation on Example Graph\n\n```\nGraph:\nA - B - C\n|       |\nD - - - E\n\nEdges: AB, BC, AD, CE, DE\n```\n\n**2-Approximation steps:**\n\n**Step 1:** Pick edge AB → Add **{A, B}** to cover\n- Remove edges: AB, BC, AD (all incident to A or B)\n- Remaining: CE, DE\n\n**Step 2:** Pick edge CE → Add **{C, E}** to cover\n- Remove edges: CE, DE (all incident to C or E)\n- Remaining: none\n\n**Cover = {A, B, C, E}** — size 4\n\n**Is this optimal?**\nMinimum cover: {B, D, E} covers AB ✓, BC ✓, AD ✓, CE ✓, DE ✓ — size 3!\n\nOur approximation found 4 vs optimal 3 — **within the 2× bound** (4/3 ≈ 1.33× optimal)."
+      },
+      {
+        "id": "similar",
+        "title": "Similar Problems",
+        "content": "Vertex Cover connects to these NP-Complete and graph problems:",
+        "similarProblems": ["p-vs-np", "3sat", "tsp"]
+      },
+      {
+        "id": "summary",
+        "title": "Summary",
+        "content": "## Vertex Cover Summary\n\n| Approach | Time | Approximation |\n|----------|------|---------------|\n| Brute force | O(2ⁿ) | Exact |\n| 2-approximation | O(E) | ≤ 2× optimal |\n| LP relaxation rounding | O(poly) | ≤ 2× optimal |\n\n**Key insight:** The complement relationship between vertex cover and independent set shows how NP-Complete problems are deeply related.\n\n**The approximation hierarchy:**\n- Some problems have PTAS (arbitrarily close to optimal in poly time)\n- Vertex Cover has a 2-approximation but beating 2 is believed hard (UGC conjecture)\n- TSP with arbitrary weights has no approximation unless P=NP\n\n**Takeaway:** For NP-Complete problems in practice, approximation algorithms with provable bounds are often the right tool."
+      }
+    ]
+  }
+]
